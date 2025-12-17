@@ -4,7 +4,7 @@
 DBConnection::DBConnection() : conn(
         "host=localhost "
         "port=5432 "
-        "dbname = restaurant_db " //TODO
+        "dbname = dwh_db "
         "user = postgres password = "
         + loadSecret( "secrets.env", "DB_PASSWORD" )
     )
@@ -23,4 +23,9 @@ void DBConnection::closeConnection()
     if( conn.is_open() ) {
         conn.close();
     }
+}
+
+void DBConnection::loadCustomers()
+{
+
 }

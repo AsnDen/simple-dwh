@@ -1,9 +1,12 @@
-#include <iostream>
-#include "secrets.h"
+#include "menu.h"
 
 int main()
 {
-    std::cout << "Hey ";
-    std::cout << loadSecret( "secrets.env", "DB_PASSWORD" );
+    Menu menu;
+
+    while( menu.isStarted() ) {
+        menu.showMainMenu();
+    }
+
     return 0;
 }

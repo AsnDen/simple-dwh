@@ -14,6 +14,10 @@ class DBConnection
     public:
         DBConnection();
         void closeConnection();
+
+        void loadSales();
+        void loadProducts();
+        void loadCustomers();
 };
 
 #endif
