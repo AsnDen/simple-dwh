@@ -1,4 +1,5 @@
 #include "secrets.h"
+#include "filemanip.h"
 
 #include <string>
 #include <fstream>
@@ -8,9 +9,7 @@ std::string loadSecret( std::string file_path, std::string param )
 {
     std::fstream file{ file_path, std::ios::in };
 
-    if( file.fail() ) {
-        std::runtime_error( "Error while opening a file" );
-    }
+    checkFileOpen( file );
 
     std::string line{};
     while( std::getline( file, line ) ) {
