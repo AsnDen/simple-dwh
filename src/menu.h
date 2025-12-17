@@ -2,6 +2,7 @@
 #define DWH_SRC_MENU_H
 
 #include "dbconnection.h"
+#include "file_parser.h"
 
 /**
  * Handles database manipulations
@@ -11,6 +12,7 @@
 class Menu
 {
     private:
+        FileParser parser;
         DBConnection database;
         bool hasStarted;
 

@@ -3,6 +3,10 @@
 
 #include <string>
 
+/**
+ * Database items
+ */
+
 struct Sale {
     int sale_id;
     std::string sale_date;

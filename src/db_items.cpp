@@ -23,5 +23,4 @@ Customer::Customer()
       customer_name{"NONE"},
       region{"NONE"}
 {
-
 }

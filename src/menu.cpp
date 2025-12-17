@@ -1,8 +1,13 @@
 #include "menu.h"
+#include "db_items.h"
 
 #include <iostream>
+#include <vector>
 
-Menu::Menu() : database{}, hasStarted{true}
+Menu::Menu()
+    : parser{},
+      database{parser.loadDBPassword( "secrets.env", "DB_PASSWORD" )},
+      hasStarted{true}
 {
 }
 
@@ -33,18 +38,25 @@ void Menu::makeOption()
     switch( inp ) {
         case 1:
             loadSales();
+            break;
         case 2:
             loadProducts();
+            break;
         case 3:
             loadCustomers();
+            break;
         case 4:
             showCategorySales();
+            break;
         case 5:
             showRegionSales();
+            break;
         case 6:
             showAverageCheck();
+            break;
         case 7:
             closeMenu();
+            break;
         default:
             break;
     }
@@ -57,15 +69,32 @@ void Menu::closeMenu()
 
 void Menu::loadSales()
 {
-    database.loadSales();
-}
+    std::vector<Sale> customers{parser.getSales()};
 
-void Menu::loadCustomers()
-{
-    database.loadCustomers();
+    database.loadSales( customers );
 }
 
 void Menu::loadProducts()
 {
-    database.loadProducts();
+
+}
+
+void Menu::loadCustomers()
+{
+
+}
+
+void Menu::showCategorySales()
+{
+
+}
+
+void Menu::showRegionSales()
+{
+
+}
+
+void Menu::showAverageCheck()
+{
+
 }
