@@ -3,6 +3,11 @@
 
 #include "dbconnection.h"
 
+/**
+ * Handles database manipulations
+ * Connection, reading and writing data
+ */
+
 class Menu
 {
     private:
