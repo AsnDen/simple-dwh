@@ -1,4 +1,4 @@
-#include "DBConnetction.h"
+#include "dbconnection.h"
 #include "secrets.h"
 
 DBConnection::DBConnection() : conn(
