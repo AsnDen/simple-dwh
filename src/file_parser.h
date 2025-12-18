@@ -8,6 +8,10 @@
 #include <concepts>
 #include <fstream>
 
+/**
+ * Manages file pasring
+ */
+
 template <typename T>
 concept fileStream = std::same_as<T, std::fstream>
                      || std::same_as<T, std::ifstream>
