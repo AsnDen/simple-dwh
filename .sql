@@ -21,7 +21,7 @@ CREATE TABLE time_dim(
 );
 
 CREATE TABLE sales_fact(
-	sale_id INT PRIMARY KEY NOT NULL,
+	sale_id SERIAL PRIMARY KEY,
 	sale_date DATE NOT NULL,
 	product_id INT NOT NULL,
 	FOREIGN KEY (product_id) REFERENCES products_dim(product_id),
