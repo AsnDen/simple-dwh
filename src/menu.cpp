@@ -69,19 +69,24 @@ void Menu::closeMenu()
 
 void Menu::loadSales()
 {
-    std::vector<Sale> customers{parser.getSales()};
+    std::vector<Sale> sales{parser.getSales()};
 
-    database.loadSales( customers );
+    database.loadSales( sales );
 }
 
 void Menu::loadProducts()
 {
+    std::vector<Product> products{parser.getProducts()};
 
+    database.loadProducts( products );
 }
 
 void Menu::loadCustomers()
 {
 
+    std::vector<Customer> customers{parser.getCustomers()};
+
+    database.loadCustomers( customers );
 }
 
 void Menu::showCategorySales()

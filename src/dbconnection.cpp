@@ -1,10 +1,10 @@
 #include "dbconnection.h"
 
 #include <string>
-#include <fstream>
 #include <sstream>
 #include <vector>
 #include <iostream>
+#include <ctime>
 
 DBConnection::DBConnection( std::string password )
     : conn(
@@ -30,7 +30,147 @@ void DBConnection::closeConnection()
     }
 }
 
-void DBConnection::loadSales( std::vector<Sale> sales )
+void DBConnection::loadSales( std::vector<Sale> &sales )
 {
+    try {
+        pqxx::work txn( conn );
 
+        std::vector<std::string> dates{};
+        std::string lines{};
+        for( Sale sale : sales ) {
+            lines += "(" + std::to_string( sale.sale_id ) + ','
+                     + txn.quote( sale.sale_date ) + ','
+                     + std::to_string( sale.product_id ) + ','
+                     + std::to_string( sale.customer_id ) + ','
+                     + std::to_string( sale.quantity ) + ','
+                     + std::to_string( sale.amount ) + "),\n";
+            dates.push_back( sale.sale_date );
+        }
+
+        // Removes ",\n" from the end to use ";" at the end of commit
+        lines.pop_back();
+        lines.pop_back();
+
+        std::vector<std::tm> pasredDates{getDates( dates )};
+        loadDates( txn, pasredDates );
+
+        txn.exec( "INSERT INTO sales_fact"
+                  "(sale_id, sale_date, product_id,"
+                  "customer_id, quantity, amount) "
+                  "VALUES " + lines + ';' );
+        txn.commit();
+
+    } catch( const std::exception& e ) {
+        std::cerr << "Error: " << e.what() << std::endl;
+    }
+}
+
+void DBConnection::loadDates( pqxx::work &txn, std::vector<std::tm> &dates )
+{
+    try {
+        std::string lines{};
+        const std::string weekDays[] {
+            "Sunday", "Monday", "Tuesday",
+            "Wednesday", "Thursday", "Friday",
+            "Saturday"
+        };
+        const short int quarters[] {
+            0, 0, // Start with jan.
+            1, 1, 1,
+            2, 2, 2,
+            3, 3, 3,
+            0, // December
+        };
+        for( std::tm date : dates ) {
+            // + 1900 as years start with 1900
+            lines += "(" + std::to_string( date.tm_year + 1900 ) + ','
+                     + std::to_string( quarters[date.tm_mon] ) + ','
+                     // + 1 as month are from 0 to 11
+                     + std::to_string( date.tm_mon + 1 ) + ','
+                     + std::to_string( date.tm_mday ) + ','
+                     + txn.quote( weekDays[date.tm_wday] ) + "),\n";
+        }
+
+        // Removes ",\n" from the end to use ";" at the end of commit
+        lines.pop_back();
+        lines.pop_back();
+
+        txn.exec( "INSERT INTO time_dim "
+                  "(year, quarter, month, day, day_of_week) "
+                  "VALUES " + lines + ';' );
+        // No commit because it's sub-task
+
+    } catch( const std::exception& e ) {
+        std::cerr << "Error: " << e.what() << std::endl;
+    }
+}
+
+std::vector<std::tm> DBConnection::getDates
+( std::vector<std::string> &lines )
+{
+    std::vector<std::tm> dates{};
+
+    for( std::string line : lines ) {
+        dates.push_back( parseDate( line ) );
+    }
+
+    return dates;
+}
+
+std::tm DBConnection::parseDate( std::string &line )
+{
+    std::tm date{};
+    std::stringstream ss{line};
+    ss >> std::get_time( &date, "%Y-%m-%d" );
+    return date;
+}
+
+void DBConnection::loadProducts( std::vector<Product> &products )
+{
+    try {
+        pqxx::work txn( conn );
+        std::string lines{};
+        for( Product product : products ) {
+            lines += "(" + std::to_string( product.product_id ) + ','
+                     + txn.quote( product.product_name ) + ','
+                     + txn.quote( product.category ) + ','
+                     + std::to_string( product.price ) + "),\n";
+        }
+
+        // Removes ",\n" from the end to use ";" at the end of commit
+        lines.pop_back();
+        lines.pop_back();
+
+        txn.exec( "INSERT INTO products_dim"
+                  "(product_id, product_name,"
+                  "category, price) "
+                  "VALUES " + lines + ';' );
+        txn.commit();
+    } catch( const std::exception& e ) {
+        std::cerr << "Error: " << e.what() << std::endl;
+    }
+}
+
+void DBConnection::loadCustomers( std::vector<Customer> &customers )
+{
+    try {
+        pqxx::work txn( conn );
+        std::string lines{};
+        for( Customer customer : customers ) {
+            lines += "(" + std::to_string( customer.customer_id ) + ','
+                     + txn.quote( customer.customer_name ) + ','
+                     + txn.quote( customer.region ) + "),\n";
+        }
+
+        // Removes ",\n" from the end to use ";" at the end of commit
+        lines.pop_back();
+        lines.pop_back();
+
+        txn.exec( "INSERT INTO customers_dim "
+                  "(customer_id, customer_name, region) "
+                  "VALUES " + lines + ';' );
+        txn.commit();
+    } catch( const std::exception& e ) {
+        std::cerr << "Error: " << e.what() << std::endl;
+    }
 }

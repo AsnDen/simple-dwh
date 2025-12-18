@@ -20,14 +20,14 @@ class FileParser
         void checkFileOpen( T &file );
 
         Sale parseSaleString( const std::string &line );
-        //Product parseProductString( const std::string &line );
-        //Customer parseCustomerString( const std::string &line );
+        Product parseProductString( const std::string &line );
+        Customer parseCustomerString( const std::string &line );
 
     public:
         FileParser();
         std::vector<Sale> getSales();
-        //std::vector<Product> getProducts();
-        //std::vector<Customer> getCustomers();
+        std::vector<Product> getProducts();
+        std::vector<Customer> getCustomers();
 
         std::string loadDBPassword( std::string file_path, std::string param );
 };
