@@ -12,7 +12,7 @@ CREATE TABLE customers_dim(
 );
 
 CREATE TABLE time_dim(
-	time_id INT PRIMARY KEY NOT NULL,
+	time_id SERIAL PRIMARY KEY,
 	year INT NOT NULL,
 	quarter INT NOT NULL,
 	month INT NOT NULL,
@@ -21,7 +21,7 @@ CREATE TABLE time_dim(
 );
 
 CREATE TABLE sales_fact(
-	sale_id SERIAL PRIMARY KEY,
+	sale_id INT PRIMARY KEY,
 	sale_date DATE NOT NULL,
 	product_id INT NOT NULL,
 	FOREIGN KEY (product_id) REFERENCES products_dim(product_id),
