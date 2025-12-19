@@ -2,6 +2,7 @@
 #include "db_items.h"
 
 #include <iostream>
+#include <iomanip>
 #include <vector>
 
 Menu::Menu()
@@ -91,15 +92,47 @@ void Menu::loadCustomers()
 
 void Menu::showCategorySales()
 {
+    std::vector<Category> categories {database.getTotalSalesPerCategory()};
+
+    std::cout << std::left;
+    std::cout << std::setw( 20 ) << "Category"
+              << std::setw( 10 ) << "Total sales " << '\n';
+
+    for( Category category : categories ) {
+        category.print();
+    }
+
+    std::cout << std::right;
 
 }
 
 void Menu::showRegionSales()
 {
+    std::vector<Region> regions {database.getNumOfSalesPerRegion()};
 
+    std::cout << std::left;
+    std::cout << std::setw( 20 ) << "Region"
+              << std::setw( 10 ) << "Number of sales " << '\n';
+
+    for( Region region : regions ) {
+        region.print();
+    }
+
+    std::cout << std::right;
 }
 
 void Menu::showAverageCheck()
 {
+    std::vector<Date> dates {database.getAveragePricePerMonth()};
 
+    std::cout << std::left;
+    std::cout << std::setw( 5 ) << "Year"
+              << std::setw( 6 ) << "Month"
+              << std::setw( 12 ) << "Average" << '\n';
+
+    for( Date date : dates ) {
+        date.print();
+    }
+
+    std::cout << std::right;
 }

@@ -35,4 +35,29 @@ struct Customer {
     Customer();
 };
 
+struct Category {
+    std::string name;
+    double total_sales;
+
+    Category();
+    void print();
+};
+
+struct Region {
+    std::string name;
+    double num_of_sales;
+
+    Region();
+    void print();
+};
+
+struct Date {
+    int year;
+    int month;
+    double average;
+
+    Date();
+    void print();
+};
+
 #endif

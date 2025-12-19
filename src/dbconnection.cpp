@@ -174,3 +174,96 @@ void DBConnection::loadCustomers( std::vector<Customer> &customers )
         std::cerr << "Error: " << e.what() << std::endl;
     }
 }
+
+
+std::vector<Category> DBConnection::getTotalSalesPerCategory()
+{
+    std::vector<Category> categories{};
+
+    try {
+        pqxx::work txn( conn );
+        pqxx::result res =
+            txn.exec(
+                "SELECT p.category, SUM(s.amount) AS total_sales "
+                "FROM sales_fact s "
+                "JOIN products_dim p ON s.product_id = p.product_id "
+                "GROUP BY p.category "
+                "ORDER BY total_sales DESC; " );
+
+        for( const auto& row : res ) {
+            Category category{};
+            category.name = row["category"].as<std::string>();
+            category.total_sales = row["total_sales"].as<double>();
+            categories.push_back( category );
+        }
+
+        return categories;
+
+    } catch( const std::exception& e ) {
+        std::cerr << "Error: " << e.what() << std::endl;
+    }
+
+    return {};
+
+}
+
+std::vector<Region> DBConnection::getNumOfSalesPerRegion()
+{
+    std::vector<Region> regions{};
+
+    try {
+        pqxx::work txn( conn );
+        pqxx::result res =
+            txn.exec(
+                "SELECT c.region, COUNT(s.sale_id) AS number_of_sales "
+                "FROM sales_fact s "
+                "JOIN customers_dim c ON s.customer_id = c.customer_id "
+                "GROUP BY c.region "
+                "ORDER BY number_of_sales DESC; " );
+
+        for( const auto& row : res ) {
+            Region region{};
+            region.name = row["region"].as<std::string>();
+            region.num_of_sales = row["number_of_sales"].as<int>();
+            regions.push_back( region );
+        }
+
+        return regions;
+
+    } catch( const std::exception& e ) {
+        std::cerr << "Error: " << e.what() << std::endl;
+    }
+
+    return {};
+}
+
+std::vector<Date> DBConnection::getAveragePricePerMonth()
+{
+    std::vector<Date> dates{};
+
+    try {
+        pqxx::work txn( conn );
+        pqxx::result res =
+            txn.exec(
+                "SELECT t.year, t.month, AVG(s.amount) AS average_ticket "
+                "FROM sales_fact s "
+                "JOIN time_dim t ON s.sale_date = "
+                "MAKE_DATE(t.year, t.month, t.day) "
+                "GROUP BY t.year, t.month "
+                "ORDER BY t.year, t.month; " );
+
+        for( const auto& row : res ) {
+            Date date{};
+            date.year = row["year"].as<int>();
+            date.month = row["month"].as<int>();
+            date.average = row["average_ticket"].as<double>();
+            dates.push_back( date );
+        }
+
+        return dates;
+    } catch( const std::exception& e ) {
+        std::cerr << "Error: " << e.what() << std::endl;
+    }
+
+    return {};
+}

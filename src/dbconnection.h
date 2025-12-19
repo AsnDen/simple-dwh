@@ -28,6 +28,10 @@ class DBConnection
         void loadProducts( std::vector<Product> &products );
         void loadCustomers( std::vector<Customer> &customers );
         void loadDates( pqxx::work &txn, std::vector<std::tm> &dates );
+
+        std::vector<Category> getTotalSalesPerCategory();
+        std::vector<Region> getNumOfSalesPerRegion();
+        std::vector<Date> getAveragePricePerMonth();
 };
 
 #endif
